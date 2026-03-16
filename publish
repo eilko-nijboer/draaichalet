@@ -1,0 +1,10 @@
+#!/bin/bash
+
+sudo chmod +666 /var/www/html 
+sudo rm /var/www/html/*
+
+cp -r * /var/www/html/
+
+
+
+

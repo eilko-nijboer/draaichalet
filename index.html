@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Live Chart</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <h2>Live Data Grafiek</h2>
+       
+  
+  <div style="display: flex; justify-content: left; gap: 20px;">
+  <div style="width: 400px; height: 500px;">
+    <canvas id="motor_h"     width="130" height="110"></canvas>
+  </div>
+  <div style="width: 400px; height: 500px;">
+    <canvas id="motor_m"     width="130" height="110"></canvas>
+  </div>
+  </div>
+  
+  <div style="display: flex; justify-content: left; gap: 20px;">
+  <div style="width: 400px; height: 500px;">
+    <canvas id="chalet_h"    width="130" height="110"></canvas> 
+  </div>
+  <div style="width: 400px; height: 500px;">
+    <canvas id="chalet_m"    width="130" height="110"></canvas>
+  </div>
+  </div>
+ 
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="350.png"     width=20 heigth=20 onclick="action('goto',350)"</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="360.png"     width=20 heigth=20 onclick="action('goto',360)"</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="10.png"      width=20 heigth=20 onclick="action('goto',10)"</img><br>
+  
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="340.png"     width=20 heigth=20 onclick="action('goto',340)"</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="20.png"      width=20 heigth=20 onclick="action('goto',20)"</img><br>
+
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="330.png"     width=20 heigth=20 onclick="action('goto',330)"</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="30.png"      width=20 heigth=20 onclick="action('goto',30)"</img><br>
+
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="320.png"     width=20 heigth=20 onclick="action('goto',320)"</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="40.png"      width=20 heigth=20 onclick="action('goto',40)"</img><br>
+  
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="310.png"     width=20 heigth=20 onclick="action('goto',310)"</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="50.png"      width=20 heigth=20 onclick="action('goto',50)"</img><br>
+
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="300.png"     width=20 heigth=20 onclick="action('goto',300)"</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="60.png"      width=20 heigth=20 onclick="action('goto',60)"</img><br>
+
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="290.png"     width=20 heigth=20 onclick="action('goto',290)"</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="70.png"      width=20 heigth=20 onclick="action('goto',70)"</img><br>
+
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img><br>
+
+  <img src="280.png"     width=20 heigth=20 onclick="action('goto',280)"</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="80.png"      width=20 heigth=20 onclick="action('goto',80)"</img><br>
+
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img><br>
+
+  <img src="270.png"     width=20 heigth=20 onclick="action('goto',270)"</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="90.png"      width=20 heigth=20 onclick="action('goto',90)"</img><br>
+
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img><br>
+
+  <img src="260.png"     width=20 heigth=20 onclick="action('goto',260)"</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="100.png"     width=20 heigth=20 onclick="action('goto',100)"</img><br>
+
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img><br>
+
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="250.png"     width=20 heigth=20 onclick="action('goto',250)"</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="110.png"     width=20 heigth=20 onclick="action('goto',110)"</img><br>
+
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="240.png"     width=20 heigth=20 onclick="action('goto',240)"</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="120.png"     width=20 heigth=20 onclick="action('goto',120)"</img><br>
+
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="230.png"     width=20 heigth=20 onclick="action('goto',230)"</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="130.png"     width=20 heigth=20 onclick="action('goto',130)"</img><br>
+
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="220.png"     width=20 heigth=20 onclick="action('goto',220)"</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="140.png"     width=20 heigth=20 onclick="action('goto',140)"</img><br>
+
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="210.png"     width=20 heigth=20 onclick="action('goto',210)"</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="150.png"     width=20 heigth=20 onclick="action('goto',150)"</img><br>
+
+
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="200.png"     width=20 heigth=20 onclick="action('goto',200)"</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="160.png"     width=20 heigth=20 onclick="action('goto',160)"</img><br>
+
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="190.png"     width=20 heigth=20 onclick="action('goto',190)"</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="180.png"     width=20 heigth=20 onclick="action('goto',180)"</img>
+  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
+  <img src="170.png"     width=20 heigth=20 onclick="action('goto',170)"</img><br>
+
+  <br><br><br>
+  <img src="left.png"    width=20 heigth=20 onclick="action('goto',0)"</img> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="stop.png"    width=20 heigth=20 onclick="action('stop',0)"</img> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="right.png"   width=20 heigth=20 onclick="action('goto',360)"</img> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+  <img src="sun.png"     width=20 heigth=20 onclick="action('mode',1)"</img> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="wind.png"    width=20 heigth=20 onclick="action('mode',2)"</img> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+
+  <iframe src="empty.html" name="iframe_a" id="iframe_a" title="Iframe Example" style="height:0px;width:0px;display:none;" display:none ></iframe>
+
+  <script>
+    const ctx_m_m = document.getElementById('motor_m').getContext('2d');
+    const ctx_c_m = document.getElementById('chalet_m').getContext('2d');
+    const ctx_m_h = document.getElementById('motor_h').getContext('2d');
+    const ctx_c_h = document.getElementById('chalet_h').getContext('2d');
+    const motor_h = new Chart(ctx_m_h, {
+      type: 'line',
+      data: {
+        labels: [],
+        datasets: [{
+          label: 'Toerental',
+          data: [],
+          borderColor: 'green',
+          borderWidth: 2,
+          fill: false
+        },
+        {
+          label: 'Motorvermogen',
+          data: [],
+          borderColor: 'blue',
+          borderWidth: 2,
+          fill: false
+        }]
+      },
+      options: {
+        animation: false,
+        scales: {
+          x: {
+            display: true,
+            title: {
+              display: true,
+              text: 'Tijd'
+            }
+          },
+          y: {
+            beginAtZero: true,
+            title: {
+              display: true,
+              text: 'Waarde'
+            }
+          }
+        }
+      }
+    });
+
+    const motor_m = new Chart(ctx_m_m, {
+      type: 'line',
+      data: {
+        labels: [],
+        datasets: [{
+          label: 'Toerental',
+          data: [],
+          borderColor: 'green',
+          borderWidth: 2,
+          fill: false
+        },
+        {
+          label: 'Motorvermogen',
+          data: [],
+          borderColor: 'blue',
+          borderWidth: 2,
+          fill: false
+        }]
+      },
+      options: {
+        animation: false,
+        scales: {
+          x: {
+            display: true,
+            title: {
+              display: true,
+              text: 'Tijd'
+            }
+          },
+          y: {
+            beginAtZero: true,
+            title: {
+              display: true,
+              text: 'Waarde'
+            }
+          }
+        }
+      }
+    });
+
+    const chalet_h = new Chart(ctx_c_h, {
+      type: 'line',
+      data: {
+        labels: [],
+        datasets: [{
+          label: 'Positie zon',
+          data: [],
+          borderColor: 'yellow',
+          borderWidth: 2,
+          fill: false
+        },
+        {
+          label: 'Positie chalet',
+          data: [],
+          borderColor: 'green',
+          borderWidth: 2,
+          fill: false
+        },
+        {
+          label: 'Gewenste positie',
+          data: [],
+          borderColor: 'blue',
+          borderWidth: 2,
+          fill: false
+        }]
+      },
+      options: {
+        animation: false,
+        scales: {
+          x: {
+            display: true,
+            title: {
+              display: true,
+              text: 'Tijd'
+            }
+          },
+          y: {
+            beginAtZero: true,
+            title: {
+              display: true,
+              text: 'Waarde'
+            }
+          }
+        }
+      }
+    });
+
+    const chalet_m = new Chart(ctx_c_m, {
+      type: 'line',
+      data: {
+        labels: [],
+        datasets: [{
+          label: 'Positie zon',
+          data: [],
+          borderColor: 'yellow',
+          borderWidth: 2,
+          fill: false
+        },
+        {
+          label: 'Positie chalet',
+          data: [],
+          borderColor: 'green',
+          borderWidth: 2,
+          fill: false
+        },
+        {
+          label: 'Gewenste positie',
+          data: [],
+          borderColor: 'blue',
+          borderWidth: 2,
+          fill: false
+        }]
+      },
+      options: {
+        animation: false,
+        scales: {
+          x: {
+            display: true,
+            title: {
+              display: true,
+              text: 'Tijd'
+            }
+          },
+          y: {
+            beginAtZero: true,
+            title: {
+              display: true,
+              text: 'Waarde'
+            }
+          }
+        }
+      }
+    });
+
+    const socket = new WebSocket(`ws://${window.location.host}:8080`);
+
+    socket.onmessage = function(event) {
+      const now = new Date().toLocaleTimeString();
+      
+      const obj = JSON.parse(event.data);
+      console.log(event.data);
+      console.log(obj);
+
+      motor_m.data.labels.push(obj.nu_s);
+      motor_m.data.datasets[0].data.push(obj.toerental);
+      motor_m.data.datasets[1].data.push(obj.motorvermogen);
+
+      chalet_m.data.labels.push(obj.nu_s);
+      chalet_m.data.datasets[0].data.push(obj.zon);
+      chalet_m.data.datasets[1].data.push(obj.chalet);
+      chalet_m.data.datasets[2].data.push(obj.chalet_wens);
+
+      if (motor_m.data.labels.length > 50) {
+        motor_m.data.labels.shift();
+        motor_m.data.datasets[0].data.shift();
+        motor_m.data.datasets[1].data.shift();
+        chalet_m.data.labels.shift();
+        chalet_m.data.datasets[0].data.shift();
+        chalet_m.data.datasets[1].data.shift();
+        chalet_m.data.datasets[2].data.shift();
+      }
+      
+      if (obj.nu_s == 0)
+      {
+        motor_h.data.labels.push(obj.nu_m);
+        motor_h.data.datasets[0].data.push(obj.toerental);
+        motor_h.data.datasets[1].data.push(obj.motorvermogen);
+
+        chalet_h.data.labels.push(obj.nu_m);
+        chalet_h.data.datasets[0].data.push(obj.zon);
+        chalet_h.data.datasets[1].data.push(obj.chalet);
+        chalet_h.data.datasets[2].data.push(obj.chalet_wens);
+
+         if (motor_h.data.labels.length > 50) {
+            motor_h.data.labels.shift();
+            motor_h.data.datasets[0].data.shift();
+            motor_h.data.datasets[1].data.shift();
+            chalet_h.data.labels.shift();
+            chalet_h.data.datasets[0].data.shift();
+            chalet_h.data.datasets[1].data.shift();
+            chalet_h.data.datasets[2].data.shift();
+          }
+          chalet_h.update();
+          motor_h.update();
+        }
+        chalet_m.update();
+        motor_m.update();
+    };
+
+    socket.onerror = function(error) {
+      console.error('WebSocket fout:', error);
+    };
+    
+    function action(x,y) {
+      document.getElementById("iframe_a").src="http://192.168.178.141:8080/command/?cmd="+x+"&param="+y; 
+    }
+    
+  </script>
+</body>
+</html>
+
