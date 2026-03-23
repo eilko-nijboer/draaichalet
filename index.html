@@ -1,639 +1,685 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="nl">
 <head>
   <meta charset="UTF-8" />
-  <title>Live Chart</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Draaichalet</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0d1117;
+      color: #e6edf3;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      border-bottom: 1px solid #21262d;
+      background: #161b22;
+    }
+
+    header h1 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .live-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: #8b949e;
+    }
+
+    .live-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #3fb950;
+      box-shadow: 0 0 6px #3fb950;
+      animation: pulse 2s infinite;
+    }
+
+    .live-dot.disconnected {
+      background: #f85149;
+      box-shadow: 0 0 6px #f85149;
+      animation: none;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* ── Top section: compass + readouts ── */
+    .top-section {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .compass-card {
+      background: #161b22;
+      border: 1px solid #21262d;
+      border-radius: 12px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      flex: 0 0 auto;
+    }
+
+    .compass-card h2 {
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #8b949e;
+    }
+
+    .compass-hint {
+      font-size: 0.75rem;
+      color: #6e7681;
+      text-align: center;
+    }
+
+    /* ── Compass SVG ── */
+    #compass-svg {
+      cursor: crosshair;
+      filter: drop-shadow(0 4px 20px rgba(0,0,0,0.4));
+    }
+
+    #compass-svg:hover .click-ring {
+      opacity: 0.1;
+    }
+
+    /* ── Readout cards ── */
+    .readouts {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .readout-card {
+      background: #161b22;
+      border: 1px solid #21262d;
+      border-radius: 12px;
+      padding: 16px 20px;
+    }
+
+    .readout-card .label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #8b949e;
+      margin-bottom: 4px;
+    }
+
+    .readout-card .value {
+      font-size: 2rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .readout-card .sub {
+      font-size: 0.8rem;
+      color: #8b949e;
+      margin-top: 4px;
+    }
+
+    .color-chalet { color: #f78166; }
+    .color-target { color: #58a6ff; }
+    .color-sun    { color: #e3b341; }
+    .color-rpm    { color: #bc8cff; }
+    .color-power  { color: #3fb950; }
+
+    /* ── Charts section ── */
+    .charts-section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+    }
+
+    .chart-card {
+      background: #161b22;
+      border: 1px solid #21262d;
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .chart-card h3 {
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #8b949e;
+      margin-bottom: 16px;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 180px;
+    }
+
+    /* ── Command feedback ── */
+    .cmd-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #21262d;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: 0.85rem;
+      transition: transform 0.3s ease;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    .cmd-toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Iframe for command relay */
+    #iframe_a { display: none; }
+  </style>
 </head>
 <body>
-  <h2>Live Data Grafiek</h2>
-       
-  
-  <div style="display: flex; justify-content: left; gap: 20px;">
-  <div style="width: 400px; height: 500px;">
-    <canvas id="motor_h"     width="130" height="110"></canvas>
+
+<header>
+  <h1>⚙ Draaichalet</h1>
+  <div class="live-indicator">
+    <div class="live-dot disconnected" id="live-dot"></div>
+    <span id="live-label">Verbinding...</span>
   </div>
-  <div style="width: 400px; height: 500px;">
-    <canvas id="motor_m"     width="130" height="110"></canvas>
+</header>
+
+<main>
+
+  <!-- TOP: Compass + Readouts -->
+  <div class="top-section">
+
+    <div class="compass-card">
+      <h2>Kompas oriëntatie</h2>
+
+      <svg id="compass-svg" width="340" height="340" viewBox="0 0 340 340">
+
+        <!-- Outer glow ring -->
+        <circle cx="170" cy="170" r="162" fill="none" stroke="#21262d" stroke-width="1.5"/>
+
+        <!-- Background disc -->
+        <circle cx="170" cy="170" r="158" fill="#0d1117"/>
+
+        <!-- Degree tick marks -->
+        <g id="tick-marks"></g>
+
+        <!-- Cardinal labels -->
+        <g id="cardinal-labels" font-family="'Segoe UI', system-ui, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="middle"></g>
+
+        <!-- Subtle inner ring -->
+        <circle cx="170" cy="170" r="120" fill="none" stroke="#1c2128" stroke-width="1"/>
+        <circle cx="170" cy="170" r="60"  fill="none" stroke="#1c2128" stroke-width="1"/>
+
+        <!-- Click ring (invisible, for click area) -->
+        <circle class="click-ring" cx="170" cy="170" r="158" fill="white" opacity="0"/>
+
+        <!-- Sun position -->
+        <g id="sun-indicator">
+          <line id="sun-line" x1="170" y1="170" x2="170" y2="30" stroke="#e3b341" stroke-width="2" stroke-dasharray="4 3" opacity="0.7"/>
+          <circle id="sun-dot" cx="170" cy="30" r="10" fill="#e3b341" opacity="0.85"/>
+          <text id="sun-icon" x="170" y="30" text-anchor="middle" dominant-baseline="middle" font-size="12">☀</text>
+        </g>
+
+        <!-- Target / desired position arrow -->
+        <g id="target-indicator">
+          <line id="target-line" x1="170" y1="170" x2="170" y2="38" stroke="#58a6ff" stroke-width="2" stroke-dasharray="6 4" opacity="0.8"/>
+          <polygon id="target-arrow" points="170,22 162,40 178,40" fill="#58a6ff" opacity="0.9"/>
+        </g>
+
+        <!-- Current chalet position needle -->
+        <g id="chalet-needle">
+          <!-- tail (opposite direction, short) -->
+          <polygon id="needle-tail" points="170,210 165,230 175,230" fill="#f78166" opacity="0.5"/>
+          <!-- head -->
+          <polygon id="needle-head" points="170,50 162,85 178,85" fill="#f78166"/>
+          <!-- center cap -->
+          <circle cx="170" cy="170" r="12" fill="#21262d" stroke="#f78166" stroke-width="2"/>
+          <circle cx="170" cy="170" r="5"  fill="#f78166"/>
+        </g>
+
+        <!-- Degree label on hover -->
+        <text id="hover-degree" x="170" y="170" text-anchor="middle" dominant-baseline="middle"
+              font-size="13" fill="#8b949e" pointer-events="none" opacity="0"></text>
+
+      </svg>
+
+      <!-- Legend -->
+      <div style="display:flex; gap:20px; font-size:0.78rem; color:#8b949e;">
+        <span><span style="color:#f78166">━</span> Chalet</span>
+        <span><span style="color:#58a6ff">╌</span> Doel</span>
+        <span><span style="color:#e3b341">╌</span> Zon</span>
+      </div>
+
+      <div class="compass-hint">Klik op het kompas om een doel te sturen</div>
+    </div>
+
+    <!-- Readout cards -->
+    <div class="readouts">
+      <div class="readout-card">
+        <div class="label">Chalet oriëntatie</div>
+        <div class="value color-chalet"><span id="val-chalet">--</span>°</div>
+        <div class="sub">Huidige positie</div>
+      </div>
+      <div class="readout-card">
+        <div class="label">Doel oriëntatie</div>
+        <div class="value color-target"><span id="val-wens">--</span>°</div>
+        <div class="sub">Gewenste positie</div>
+      </div>
+      <div class="readout-card">
+        <div class="label">Zon positie</div>
+        <div class="value color-sun"><span id="val-zon">--</span>°</div>
+        <div class="sub">Huidige zonnehoek</div>
+      </div>
+      <div class="readout-card">
+        <div class="label">Toerental</div>
+        <div class="value color-rpm"><span id="val-rpm">--</span> <span style="font-size:1rem">RPM</span></div>
+        <div class="sub">Motorvermogen: <span id="val-power">--</span> W</div>
+      </div>
+    </div>
+
   </div>
+
+  <!-- CHARTS -->
+  <div class="charts-section">
+    <div class="chart-card">
+      <h3>Motor (per minuut)</h3>
+      <div class="chart-wrap"><canvas id="motor_m"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Motor (per uur)</h3>
+      <div class="chart-wrap"><canvas id="motor_h"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Oriëntatie (per minuut)</h3>
+      <div class="chart-wrap"><canvas id="chalet_m"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Oriëntatie (per uur)</h3>
+      <div class="chart-wrap"><canvas id="chalet_h"></canvas></div>
+    </div>
   </div>
-  
-  <div style="display: flex; justify-content: left; gap: 20px;">
-  <div style="width: 400px; height: 500px;">
-    <canvas id="chalet_h"    width="130" height="110"></canvas> 
-  </div>
-  <div style="width: 400px; height: 500px;">
-    <canvas id="chalet_m"    width="130" height="110"></canvas>
-  </div>
-  </div>
- 
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="350.png"     width=20 heigth=20 onclick="action('goto',350)"</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="360.png"     width=20 heigth=20 onclick="action('goto',360)"</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="10.png"      width=20 heigth=20 onclick="action('goto',10)"</img><br>
-  
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="340.png"     width=20 heigth=20 onclick="action('goto',340)"</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="20.png"      width=20 heigth=20 onclick="action('goto',20)"</img><br>
 
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="330.png"     width=20 heigth=20 onclick="action('goto',330)"</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="30.png"      width=20 heigth=20 onclick="action('goto',30)"</img><br>
+</main>
 
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="320.png"     width=20 heigth=20 onclick="action('goto',320)"</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="40.png"      width=20 heigth=20 onclick="action('goto',40)"</img><br>
-  
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="310.png"     width=20 heigth=20 onclick="action('goto',310)"</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="50.png"      width=20 heigth=20 onclick="action('goto',50)"</img><br>
+<!-- Command relay iframe -->
+<iframe id="iframe_a"></iframe>
 
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="300.png"     width=20 heigth=20 onclick="action('goto',300)"</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="60.png"      width=20 heigth=20 onclick="action('goto',60)"</img><br>
+<!-- Toast notification -->
+<div class="cmd-toast" id="toast">Commando gestuurd</div>
 
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="290.png"     width=20 heigth=20 onclick="action('goto',290)"</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="70.png"      width=20 heigth=20 onclick="action('goto',70)"</img><br>
+<script>
+  /* ════════════════════════════════════════
+     COMPASS ROSE SETUP
+  ════════════════════════════════════════ */
+  const CX = 170, CY = 170;
+  const OUTER_R   = 158;   // clickable radius
+  const LABEL_R   = 145;   // cardinal labels
+  const TICK_OUTER = 135;
+  const TICK_INNER_MIN  = 130;
+  const TICK_INNER_MAJ  = 127;
+  const TICK_INNER_CARD = 122;
+  const NEEDLE_HEAD_TIP = 50;
+  const NEEDLE_HEAD_WIDE = 80;
+  const NEEDLE_TAIL_TIP  = 220;
+  const NEEDLE_TAIL_WIDE = 230;
+  const TARGET_TIP  = 22;
+  const TARGET_WIDE = 40;
+  const SUN_TIP     = 20;
 
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img><br>
+  const svg = document.getElementById('compass-svg');
 
-  <img src="280.png"     width=20 heigth=20 onclick="action('goto',280)"</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="80.png"      width=20 heigth=20 onclick="action('goto',80)"</img><br>
-
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img><br>
-
-  <img src="270.png"     width=20 heigth=20 onclick="action('goto',270)"</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="90.png"      width=20 heigth=20 onclick="action('goto',90)"</img><br>
-
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img><br>
-
-  <img src="260.png"     width=20 heigth=20 onclick="action('goto',260)"</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="100.png"     width=20 heigth=20 onclick="action('goto',100)"</img><br>
-
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img><br>
-
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="250.png"     width=20 heigth=20 onclick="action('goto',250)"</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="110.png"     width=20 heigth=20 onclick="action('goto',110)"</img><br>
-
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="240.png"     width=20 heigth=20 onclick="action('goto',240)"</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="120.png"     width=20 heigth=20 onclick="action('goto',120)"</img><br>
-
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="230.png"     width=20 heigth=20 onclick="action('goto',230)"</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="130.png"     width=20 heigth=20 onclick="action('goto',130)"</img><br>
-
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="220.png"     width=20 heigth=20 onclick="action('goto',220)"</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="140.png"     width=20 heigth=20 onclick="action('goto',140)"</img><br>
-
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="210.png"     width=20 heigth=20 onclick="action('goto',210)"</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="150.png"     width=20 heigth=20 onclick="action('goto',150)"</img><br>
-
-
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="200.png"     width=20 heigth=20 onclick="action('goto',200)"</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="160.png"     width=20 heigth=20 onclick="action('goto',160)"</img><br>
-
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="190.png"     width=20 heigth=20 onclick="action('goto',190)"</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="180.png"     width=20 heigth=20 onclick="action('goto',180)"</img>
-  <img src="empty.png"   width=20 heigth=20 onclick=""</img>
-  <img src="170.png"     width=20 heigth=20 onclick="action('goto',170)"</img><br>
-
-  <br><br><br>
-  <img src="left.png"    width=20 heigth=20 onclick="action('goto',0)"</img> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="stop.png"    width=20 heigth=20 onclick="action('stop',0)"</img> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="right.png"   width=20 heigth=20 onclick="action('goto',360)"</img> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
-  <img src="sun.png"     width=20 heigth=20 onclick="action('mode',1)"</img> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="wind.png"    width=20 heigth=20 onclick="action('mode',2)"</img> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-
-  <iframe src="empty.html" name="iframe_a" id="iframe_a" title="Iframe Example" style="height:0px;width:0px;display:none;" display:none ></iframe>
-
-  <script>
-    const ctx_m_m = document.getElementById('motor_m').getContext('2d');
-    const ctx_c_m = document.getElementById('chalet_m').getContext('2d');
-    const ctx_m_h = document.getElementById('motor_h').getContext('2d');
-    const ctx_c_h = document.getElementById('chalet_h').getContext('2d');
-    const motor_h = new Chart(ctx_m_h, {
-      type: 'line',
-      data: {
-        labels: [],
-        datasets: [{
-          label: 'Toerental',
-          data: [],
-          borderColor: 'green',
-          borderWidth: 2,
-          fill: false
-        },
-        {
-          label: 'Motorvermogen',
-          data: [],
-          borderColor: 'blue',
-          borderWidth: 2,
-          fill: false
-        }]
-      },
-      options: {
-        animation: false,
-        scales: {
-          x: {
-            display: true,
-            title: {
-              display: true,
-              text: 'Tijd'
-            }
-          },
-          y: {
-            beginAtZero: true,
-            title: {
-              display: true,
-              text: 'Waarde'
-            }
-          }
-        }
-      }
-    });
-
-    const motor_m = new Chart(ctx_m_m, {
-      type: 'line',
-      data: {
-        labels: [],
-        datasets: [{
-          label: 'Toerental',
-          data: [],
-          borderColor: 'green',
-          borderWidth: 2,
-          fill: false
-        },
-        {
-          label: 'Motorvermogen',
-          data: [],
-          borderColor: 'blue',
-          borderWidth: 2,
-          fill: false
-        }]
-      },
-      options: {
-        animation: false,
-        scales: {
-          x: {
-            display: true,
-            title: {
-              display: true,
-              text: 'Tijd'
-            }
-          },
-          y: {
-            beginAtZero: true,
-            title: {
-              display: true,
-              text: 'Waarde'
-            }
-          }
-        }
-      }
-    });
-
-    const chalet_h = new Chart(ctx_c_h, {
-      type: 'line',
-      data: {
-        labels: [],
-        datasets: [{
-          label: 'Positie zon',
-          data: [],
-          borderColor: 'yellow',
-          borderWidth: 2,
-          fill: false
-        },
-        {
-          label: 'Positie chalet',
-          data: [],
-          borderColor: 'green',
-          borderWidth: 2,
-          fill: false
-        },
-        {
-          label: 'Gewenste positie',
-          data: [],
-          borderColor: 'blue',
-          borderWidth: 2,
-          fill: false
-        }]
-      },
-      options: {
-        animation: false,
-        scales: {
-          x: {
-            display: true,
-            title: {
-              display: true,
-              text: 'Tijd'
-            }
-          },
-          y: {
-            beginAtZero: true,
-            title: {
-              display: true,
-              text: 'Waarde'
-            }
-          }
-        }
-      }
-    });
-
-    const chalet_m = new Chart(ctx_c_m, {
-      type: 'line',
-      data: {
-        labels: [],
-        datasets: [{
-          label: 'Positie zon',
-          data: [],
-          borderColor: 'yellow',
-          borderWidth: 2,
-          fill: false
-        },
-        {
-          label: 'Positie chalet',
-          data: [],
-          borderColor: 'green',
-          borderWidth: 2,
-          fill: false
-        },
-        {
-          label: 'Gewenste positie',
-          data: [],
-          borderColor: 'blue',
-          borderWidth: 2,
-          fill: false
-        }]
-      },
-      options: {
-        animation: false,
-        scales: {
-          x: {
-            display: true,
-            title: {
-              display: true,
-              text: 'Tijd'
-            }
-          },
-          y: {
-            beginAtZero: true,
-            title: {
-              display: true,
-              text: 'Waarde'
-            }
-          }
-        }
-      }
-    });
-
-    const socket = new WebSocket(`ws://${window.location.host}:8080`);
-
-    socket.onmessage = function(event) {
-      const now = new Date().toLocaleTimeString();
-      
-      const obj = JSON.parse(event.data);
-      console.log(event.data);
-      console.log(obj);
-
-      motor_m.data.labels.push(obj.nu_s);
-      motor_m.data.datasets[0].data.push(obj.toerental);
-      motor_m.data.datasets[1].data.push(obj.motorvermogen);
-
-      chalet_m.data.labels.push(obj.nu_s);
-      chalet_m.data.datasets[0].data.push(obj.zon);
-      chalet_m.data.datasets[1].data.push(obj.chalet);
-      chalet_m.data.datasets[2].data.push(obj.chalet_wens);
-
-      if (motor_m.data.labels.length > 50) {
-        motor_m.data.labels.shift();
-        motor_m.data.datasets[0].data.shift();
-        motor_m.data.datasets[1].data.shift();
-        chalet_m.data.labels.shift();
-        chalet_m.data.datasets[0].data.shift();
-        chalet_m.data.datasets[1].data.shift();
-        chalet_m.data.datasets[2].data.shift();
-      }
-      
-      if (obj.nu_s == 0)
-      {
-        motor_h.data.labels.push(obj.nu_m);
-        motor_h.data.datasets[0].data.push(obj.toerental);
-        motor_h.data.datasets[1].data.push(obj.motorvermogen);
-
-        chalet_h.data.labels.push(obj.nu_m);
-        chalet_h.data.datasets[0].data.push(obj.zon);
-        chalet_h.data.datasets[1].data.push(obj.chalet);
-        chalet_h.data.datasets[2].data.push(obj.chalet_wens);
-
-         if (motor_h.data.labels.length > 50) {
-            motor_h.data.labels.shift();
-            motor_h.data.datasets[0].data.shift();
-            motor_h.data.datasets[1].data.shift();
-            chalet_h.data.labels.shift();
-            chalet_h.data.datasets[0].data.shift();
-            chalet_h.data.datasets[1].data.shift();
-            chalet_h.data.datasets[2].data.shift();
-          }
-          chalet_h.update();
-          motor_h.update();
-        }
-        chalet_m.update();
-        motor_m.update();
+  // Bearing (0=N, 90=E) → SVG point at radius r from center
+  function bearingToXY(bearing, r) {
+    const rad = (bearing - 90) * Math.PI / 180;
+    return {
+      x: CX + r * Math.cos(rad),
+      y: CY + r * Math.sin(rad)
     };
+  }
 
-    socket.onerror = function(error) {
-      console.error('WebSocket fout:', error);
-    };
-    
-    function action(x,y) {
-      document.getElementById("iframe_a").src="http://192.168.178.141:8080/command/?cmd="+x+"&param="+y; 
+  // Build tick marks
+  const tickGroup = document.getElementById('tick-marks');
+  for (let deg = 0; deg < 360; deg += 10) {
+    const isCardinal = deg % 90 === 0;
+    const isMajor    = deg % 30 === 0;
+    const innerR = isCardinal ? TICK_INNER_CARD : isMajor ? TICK_INNER_MAJ : TICK_INNER_MIN;
+    const p1 = bearingToXY(deg, TICK_OUTER);
+    const p2 = bearingToXY(deg, innerR);
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', p1.x); line.setAttribute('y1', p1.y);
+    line.setAttribute('x2', p2.x); line.setAttribute('y2', p2.y);
+    line.setAttribute('stroke', isCardinal ? '#e6edf3' : isMajor ? '#6e7681' : '#30363d');
+    line.setAttribute('stroke-width', isCardinal ? '2.5' : isMajor ? '1.5' : '1');
+    tickGroup.appendChild(line);
+
+    // Degree number every 30° (non-cardinal)
+    if (isMajor && !isCardinal) {
+      const lp = bearingToXY(deg, LABEL_R - 18);
+      const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      txt.setAttribute('x', lp.x); txt.setAttribute('y', lp.y);
+      txt.setAttribute('text-anchor', 'middle'); txt.setAttribute('dominant-baseline', 'middle');
+      txt.setAttribute('fill', '#6e7681'); txt.setAttribute('font-size', '10');
+      txt.setAttribute('font-family', "'Segoe UI', system-ui, sans-serif");
+      txt.textContent = deg;
+      tickGroup.appendChild(txt);
     }
-    
-  </script>
-</body>
+  }
+
+  // Cardinal labels
+  const cardinals = [
+    { label: 'N', bearing: 0,   size: 18, fill: '#f78166' },
+    { label: 'NE', bearing: 45,  size: 11, fill: '#8b949e' },
+    { label: 'E', bearing: 90,  size: 15, fill: '#e6edf3' },
+    { label: 'SE', bearing: 135, size: 11, fill: '#8b949e' },
+    { label: 'S', bearing: 180, size: 15, fill: '#e6edf3' },
+    { label: 'SW', bearing: 225, size: 11, fill: '#8b949e' },
+    { label: 'W', bearing: 270, size: 15, fill: '#e6edf3' },
+    { label: 'NW', bearing: 315, size: 11, fill: '#8b949e' },
+  ];
+  const labelGroup = document.getElementById('cardinal-labels');
+  cardinals.forEach(({ label, bearing, size, fill }) => {
+    const p = bearingToXY(bearing, LABEL_R);
+    const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    txt.setAttribute('x', p.x); txt.setAttribute('y', p.y);
+    txt.setAttribute('text-anchor', 'middle'); txt.setAttribute('dominant-baseline', 'middle');
+    txt.setAttribute('fill', fill); txt.setAttribute('font-size', size);
+    txt.textContent = label;
+    labelGroup.appendChild(txt);
+  });
+
+  // Update a polygon needle (head + tail) given a bearing
+  function updateNeedle(bearing) {
+    const bRad = (bearing - 90) * Math.PI / 180;
+    const cos = Math.cos(bRad), sin = Math.sin(bRad);
+    const perpCos = Math.cos(bRad + Math.PI/2), perpSin = Math.sin(bRad + Math.PI/2);
+    const W = 8; // half-width
+
+    function poly(tipR, wideR) {
+      const tip   = { x: CX + tipR  * cos,      y: CY + tipR  * sin };
+      const left  = { x: CX + wideR * cos + W * perpCos, y: CY + wideR * sin + W * perpSin };
+      const right = { x: CX + wideR * cos - W * perpCos, y: CY + wideR * sin - W * perpSin };
+      return `${tip.x},${tip.y} ${left.x},${left.y} ${right.x},${right.y}`;
+    }
+
+    document.getElementById('needle-head').setAttribute('points', poly(NEEDLE_HEAD_TIP - CY + CY, NEEDLE_HEAD_WIDE - CY + CY));
+
+    // Head: from center toward bearing
+    const headTip   = { x: CX + (CY - NEEDLE_HEAD_TIP)  * cos, y: CY + (CY - NEEDLE_HEAD_TIP)  * sin };
+    const headBase  = { x: CX + (CY - NEEDLE_HEAD_WIDE) * cos, y: CY + (CY - NEEDLE_HEAD_WIDE) * sin };
+    const headLeft  = { x: headBase.x + W * perpCos, y: headBase.y + W * perpSin };
+    const headRight = { x: headBase.x - W * perpCos, y: headBase.y - W * perpSin };
+    document.getElementById('needle-head').setAttribute('points',
+      `${headTip.x},${headTip.y} ${headLeft.x},${headLeft.y} ${headRight.x},${headRight.y}`);
+
+    // Tail: opposite direction, short
+    const tailLen = 35, tailBase = 15;
+    const tailTip  = { x: CX - tailLen * cos,  y: CY - tailLen * sin };
+    const tailBaseP = { x: CX - tailBase * cos, y: CY - tailBase * sin };
+    const tailLeft  = { x: tailBaseP.x + (W*0.6) * perpCos, y: tailBaseP.y + (W*0.6) * perpSin };
+    const tailRight = { x: tailBaseP.x - (W*0.6) * perpCos, y: tailBaseP.y - (W*0.6) * perpSin };
+    document.getElementById('needle-tail').setAttribute('points',
+      `${tailTip.x},${tailTip.y} ${tailLeft.x},${tailLeft.y} ${tailRight.x},${tailRight.y}`);
+  }
+
+  function updateTarget(bearing) {
+    const bRad = (bearing - 90) * Math.PI / 180;
+    const cos = Math.cos(bRad), sin = Math.sin(bRad);
+    const perpCos = Math.cos(bRad + Math.PI/2), perpSin = Math.sin(bRad + Math.PI/2);
+    const W = 7;
+    const tipDist = CY - TARGET_TIP;
+    const wideDist = CY - TARGET_WIDE;
+
+    const tip   = { x: CX + tipDist  * cos, y: CY + tipDist  * sin };
+    const baseL = { x: CX + wideDist * cos + W * perpCos, y: CY + wideDist * sin + W * perpSin };
+    const baseR = { x: CX + wideDist * cos - W * perpCos, y: CY + wideDist * sin - W * perpSin };
+    document.getElementById('target-arrow').setAttribute('points',
+      `${tip.x},${tip.y} ${baseL.x},${baseL.y} ${baseR.x},${baseR.y}`);
+
+    const lineEnd = { x: CX + (CY - 12) * cos, y: CY + (CY - 12) * sin };
+    document.getElementById('target-line').setAttribute('x2', lineEnd.x);
+    document.getElementById('target-line').setAttribute('y2', lineEnd.y);
+  }
+
+  function updateSun(bearing) {
+    const bRad = (bearing - 90) * Math.PI / 180;
+    const cos = Math.cos(bRad), sin = Math.sin(bRad);
+    const dist = CY - SUN_TIP;
+    const sunX = CX + dist * cos;
+    const sunY = CY + dist * sin;
+    document.getElementById('sun-dot').setAttribute('cx', sunX);
+    document.getElementById('sun-dot').setAttribute('cy', sunY);
+    document.getElementById('sun-icon').setAttribute('x', sunX);
+    document.getElementById('sun-icon').setAttribute('y', sunY);
+    const lineEnd = { x: CX + (CY - 30) * cos, y: CY + (CY - 30) * sin };
+    document.getElementById('sun-line').setAttribute('x2', lineEnd.x);
+    document.getElementById('sun-line').setAttribute('y2', lineEnd.y);
+  }
+
+  // Init at 0°
+  updateNeedle(0);
+  updateTarget(0);
+  updateSun(180);
+
+  /* ── Compass click handler ── */
+  const hoverDeg = document.getElementById('hover-degree');
+  svg.addEventListener('mousemove', (e) => {
+    const rect = svg.getBoundingClientRect();
+    const scaleX = 340 / rect.width;
+    const scaleY = 340 / rect.height;
+    const dx = (e.clientX - rect.left) * scaleX - CX;
+    const dy = (e.clientY - rect.top)  * scaleY - CY;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    if (dist < OUTER_R && dist > 20) {
+      let deg = Math.round(Math.atan2(dy, dx) * 180 / Math.PI + 90);
+      if (deg < 0) deg += 360;
+      if (deg === 0) deg = 360;
+      hoverDeg.textContent = deg + '°';
+      hoverDeg.setAttribute('x', CX + (dist * 0.5) * dx / dist);
+      hoverDeg.setAttribute('y', CY + (dist * 0.5) * dy / dist);
+      hoverDeg.setAttribute('opacity', '0.8');
+    } else {
+      hoverDeg.setAttribute('opacity', '0');
+    }
+  });
+
+  svg.addEventListener('mouseleave', () => {
+    hoverDeg.setAttribute('opacity', '0');
+  });
+
+  svg.addEventListener('click', (e) => {
+    const rect = svg.getBoundingClientRect();
+    const scaleX = 340 / rect.width;
+    const scaleY = 340 / rect.height;
+    const dx = (e.clientX - rect.left) * scaleX - CX;
+    const dy = (e.clientY - rect.top)  * scaleY - CY;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    if (dist < OUTER_R && dist > 20) {
+      let deg = Math.round(Math.atan2(dy, dx) * 180 / Math.PI + 90);
+      if (deg <= 0) deg += 360;
+      if (deg > 360) deg -= 360;
+      // Round to nearest 10°
+      deg = Math.round(deg / 10) * 10;
+      if (deg === 0) deg = 360;
+      action('goto', deg);
+      showToast('Doel gestuurd: ' + deg + '°');
+    }
+  });
+
+  /* ── Toast ── */
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  /* ── Command relay ── */
+  function action(cmd, param) {
+    document.getElementById("iframe_a").src =
+      "http://192.168.178.141:8080/command/?cmd=" + cmd + "&param=" + param;
+  }
+
+  /* ════════════════════════════════════════
+     CHART.JS SETUP
+  ════════════════════════════════════════ */
+  const chartDefaults = {
+    animation: false,
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: {
+        labels: { color: '#8b949e', font: { size: 11 }, boxWidth: 12, padding: 12 }
+      }
+    },
+    scales: {
+      x: {
+        ticks: { color: '#6e7681', font: { size: 10 }, maxTicksLimit: 8 },
+        grid: { color: '#21262d' }
+      },
+      y: {
+        ticks: { color: '#6e7681', font: { size: 10 } },
+        grid: { color: '#21262d' }
+      }
+    }
+  };
+
+  function makeChart(id, datasets, yLabel) {
+    return new Chart(document.getElementById(id), {
+      type: 'line',
+      data: { labels: [], datasets },
+      options: {
+        ...chartDefaults,
+        scales: {
+          ...chartDefaults.scales,
+          y: { ...chartDefaults.scales.y, title: { display: !!yLabel, text: yLabel, color: '#6e7681', font: { size: 10 } } }
+        }
+      }
+    });
+  }
+
+  function ds(label, color, fill = false) {
+    return {
+      label, data: [],
+      borderColor: color,
+      backgroundColor: fill ? color + '22' : 'transparent',
+      borderWidth: 2,
+      pointRadius: 0,
+      tension: 0.3,
+      fill
+    };
+  }
+
+  const motor_m = makeChart('motor_m',  [ds('RPM', '#bc8cff', true), ds('Vermogen (W)', '#3fb950')], '');
+  const motor_h = makeChart('motor_h',  [ds('RPM', '#bc8cff', true), ds('Vermogen (W)', '#3fb950')], '');
+  const chalet_m = makeChart('chalet_m', [ds('Zon (°)', '#e3b341'), ds('Chalet (°)', '#f78166', true), ds('Doel (°)', '#58a6ff')], '');
+  const chalet_h = makeChart('chalet_h', [ds('Zon (°)', '#e3b341'), ds('Chalet (°)', '#f78166', true), ds('Doel (°)', '#58a6ff')], '');
+
+  function pushAndTrim(chart, label, values, max = 50) {
+    chart.data.labels.push(label);
+    chart.data.datasets.forEach((ds, i) => ds.data.push(values[i]));
+    if (chart.data.labels.length > max) {
+      chart.data.labels.shift();
+      chart.data.datasets.forEach(ds => ds.data.shift());
+    }
+    chart.update('none');
+  }
+
+  /* ════════════════════════════════════════
+     WEBSOCKET
+  ════════════════════════════════════════ */
+  const dot   = document.getElementById('live-dot');
+  const label = document.getElementById('live-label');
+
+  function connect() {
+    const wsUrl = 'ws://' + window.location.host;
+    const socket = new WebSocket(wsUrl);
+
+    socket.onopen = () => {
+      dot.classList.remove('disconnected');
+      label.textContent = 'Live';
+    };
+
+    socket.onclose = () => {
+      dot.classList.add('disconnected');
+      label.textContent = 'Verbroken – herverbinden...';
+      setTimeout(connect, 3000);
+    };
+
+    socket.onerror = () => {
+      socket.close();
+    };
+
+    socket.onmessage = (event) => {
+      let obj;
+      try { obj = JSON.parse(event.data); } catch { return; }
+
+      // Update compass
+      const chalet = parseFloat(obj.chalet)     || 0;
+      const wens   = parseFloat(obj.chalet_wens)|| 0;
+      const zon    = parseFloat(obj.zon)         || 0;
+
+      updateNeedle(chalet);
+      updateTarget(wens);
+      updateSun(zon);
+
+      // Update readout values
+      document.getElementById('val-chalet').textContent = chalet.toFixed(0);
+      document.getElementById('val-wens').textContent   = wens.toFixed(0);
+      document.getElementById('val-zon').textContent    = zon.toFixed(0);
+      document.getElementById('val-rpm').textContent    = (parseFloat(obj.toerental) || 0).toFixed(0);
+      document.getElementById('val-power').textContent  = (parseFloat(obj.motorvermogen) || 0).toFixed(0);
+
+      // Per-minute charts (every data point)
+      const timeLabel = (obj.nu_m !== undefined ? String(obj.nu_m).padStart(2,'0') : '?') + ':' +
+                        (obj.nu_s !== undefined ? String(obj.nu_s).padStart(2,'0') : '?');
+      pushAndTrim(motor_m,  timeLabel, [obj.toerental, obj.motorvermogen]);
+      pushAndTrim(chalet_m, timeLabel, [zon, chalet, wens]);
+
+      // Per-hour charts (only when seconds == 0)
+      if (obj.nu_s == 0) {
+        const hourLabel = String(obj.nu_m).padStart(2,'0') + ':00';
+        pushAndTrim(motor_h,  hourLabel, [obj.toerental, obj.motorvermogen]);
+        pushAndTrim(chalet_h, hourLabel, [zon, chalet, wens]);
+      }
+    };
+  }
+
+  connect();
+</script>
+<script src="https://replit-cdn.com/replit-pill/replit-pill.global.js" data-referral-code="gt1ptq4wgagh" data-repl-id="c9aaf932-876f-4bb7-a26b-e1bcce5b682b"></script></body>
 </html>
 
